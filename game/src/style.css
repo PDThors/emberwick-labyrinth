@@ -1,0 +1,98 @@
+:root {
+  --accent: #ffd166;
+  --panel: #102019;
+  --ink: #f4f1de;
+  --muted: #b9c4b5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(1100px 640px at 28% 0%, #2a4a3a 0%, #101a15 55%, #070d0a 100%);
+  color: var(--ink);
+  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+#app {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12px 16px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+#stagePanel { flex: 1 1 auto; min-width: 0; }
+#titleBar {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+  margin-bottom: 10px;
+}
+#titleBar h1 { margin: 0; font-size: 30px; letter-spacing: .4px; color: #fff8dc; text-shadow: 0 2px 14px rgba(255,209,102,.35); }
+#titleBar p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+#levelBadge {
+  background: rgba(255,209,102,.16); border: 1px solid var(--accent); color: var(--accent);
+  border-radius: 999px; padding: 7px 14px; font-weight: 800; white-space: nowrap; margin-top: 6px;
+}
+#canvasWrap { position: relative; }
+#gameCanvas {
+  display: block; width: 100%; height: auto; border-radius: 16px;
+  box-shadow: 0 22px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08);
+  cursor: pointer; background: #17251f;
+}
+#messageText {
+  margin: 12px 2px 0; font-size: 17px; font-weight: 650; color: #ffe9a8; min-height: 24px;
+}
+#sidePanel {
+  flex: 0 0 332px;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 16px;
+  padding: 13px 15px;
+  box-shadow: 0 18px 44px rgba(0,0,0,.45);
+}
+#sidePanel h2 { margin: 0 0 9px; font-size: 22px; color: #fff8dc; }
+.statGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.stat {
+  background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.09);
+  border-radius: 12px; padding: 9px 11px;
+}
+.stat span { display: block; color: var(--muted); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
+.stat strong { display: block; font-size: 21px; line-height: 1.15; color: #ffffff; }
+.stat small { color: var(--muted); font-size: 12px; }
+#heartsValue { color: #ff8fab; letter-spacing: 2px; }
+#mapHeader { display: flex; justify-content: space-between; margin: 11px 0 6px; font-weight: 800; }
+#mapHeader strong { color: var(--accent); }
+#minimapCanvas { display: block; width: 100%; height: 178px; border-radius: 12px; background: rgba(0,0,0,.38); }
+#dashRow { display: flex; align-items: center; gap: 10px; margin: 13px 0 4px; font-weight: 700; font-size: 14px; }
+#dashBar { flex: 1; height: 11px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+#dashFill { height: 100%; width: 100%; background: linear-gradient(90deg, #4cc9f0, var(--accent)); border-radius: 999px; transition: width .15s; }
+#levelNav { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 9px; }
+button {
+  font: inherit; font-weight: 750; color: var(--ink);
+  background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.18);
+  border-radius: 10px; padding: 8px 11px; cursor: pointer;
+}
+button:hover:not(:disabled) { background: rgba(255,209,102,.22); border-color: var(--accent); }
+button:disabled { opacity: .38; cursor: not-allowed; }
+.level-button.active { background: var(--accent); color: #241a05; border-color: var(--accent); }
+#buttonRow { display: flex; gap: 8px; }
+#legend { color: var(--muted); font-size: 12.5px; line-height: 1.42; margin-top: 10px; }
+#legend p { margin: 0 0 8px; }
+#legend b { color: var(--ink); }
+#overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(5,10,8,.52); border-radius: 16px; backdrop-filter: blur(2px);
+}
+#overlay.hidden { display: none; }
+#overlayCard {
+  background: linear-gradient(180deg, #fff8dc, #ffe9a8); color: #2b2110;
+  border-radius: 18px; padding: 26px 30px; max-width: 520px; text-align: center;
+  box-shadow: 0 24px 60px rgba(0,0,0,.55);
+}
+#overlayCard h2 { margin: 0 0 10px; font-size: 32px; }
+#overlayCard p { margin: 0 0 18px; font-size: 16.5px; line-height: 1.55; font-weight: 600; }
+#overlayButton { background: #e4572e; color: #fff; border-color: #e4572e; font-size: 17px; padding: 11px 22px; border-radius: 999px; }
+#overlayButton:hover { background: #c7431f; }
+@media (max-width: 980px) {
+  #app { flex-direction: column; }
+  #sidePanel { flex-basis: auto; width: 100%; }
+}
