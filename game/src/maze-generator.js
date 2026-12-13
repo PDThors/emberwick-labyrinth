@@ -65,7 +65,9 @@ export function generateMaze(def, seed) {
     start: { x: 0, y: def.rows - 1 },
     exit: { x: def.cols - 1, y: 0 },
     doors: new Map(), keys: new Map(), stars: new Set(),
-    traps: new Set(), portals: new Map(), sentinelRoutes: []
+    traps: new Set(), portals: new Map(), sentinelRoutes: [],
+    relics: new Set(), wells: new Set(), flares: new Set(),
+    levers: new Map(), wispSpawns: [], keeperSpawn: null
   };
   placeFeatures(maze, rng);
   return maze;
@@ -121,6 +123,11 @@ function distancesFrom(maze, from, blocked = new Set()) {
   return dist;
 }
 
+function at2(maze, x, y) {
+  if (x < 0 || y < 0 || x >= maze.cols || y >= maze.rows) return null;
+  return maze.cells[y * maze.cols + x];
+}
+
 function deadEnds(maze) {
   return maze.cells.filter((cell) => cell.walls.filter(Boolean).length === 3);
 }
@@ -169,6 +176,62 @@ function placeFeatures(maze, rng) {
   const trapCandidates = shuffled(solution.filter((p) => !reserved.has(cellKey(p.x, p.y))), rng);
   for (const spot of trapCandidates.slice(0, maze.def.traps)) {
     maze.traps.add(cellKey(spot.x, spot.y));
+    reserved.add(cellKey(spot.x, spot.y));
+  }
+
+  // Moon relics hide in the farthest dead ends: optional, worth 400 and a grade boost.
+  const relicSpots = shuffled(deadEnds(maze).filter((c) => !reserved.has(cellKey(c.x, c.y))), rng);
+  for (const spot of relicSpots.slice(0, maze.def.relics || 0)) {
+    maze.relics.add(cellKey(spot.x, spot.y));
+    reserved.add(cellKey(spot.x, spot.y));
+  }
+
+  // Moonwells heal one heart; lantern-oil flares refill your flare charges.
+  const scatter = (count, set) => {
+    const spots = shuffled(maze.cells.filter((c) => !reserved.has(cellKey(c.x, c.y))), rng);
+    for (const spot of spots.slice(0, count || 0)) {
+      set.add(cellKey(spot.x, spot.y));
+      reserved.add(cellKey(spot.x, spot.y));
+    }
+  };
+  scatter(maze.def.wells, maze.wells);
+  scatter(maze.def.flares, maze.flares);
+
+  // Rune levers: pulling one knocks down a secret hedge wall elsewhere, opening a shortcut.
+  for (let i = 0; i < (maze.def.levers || 0); i++) {
+    const walls = [];
+    for (const cell of maze.cells) {
+      for (const dir of DIRS.slice(0, 2)) {
+        if (!cell.walls[dir.wall]) continue;
+        const next = at2(maze, cell.x + dir.dx, cell.y + dir.dy);
+        if (next) walls.push({ a: cell, b: next, dir });
+      }
+    }
+    const leverSpots = shuffled(deadEnds(maze).filter((c) => !reserved.has(cellKey(c.x, c.y))), rng);
+    if (!walls.length || !leverSpots.length) break;
+    const secret = walls[Math.floor(rng() * walls.length)];
+    const leverSpot = leverSpots[0];
+    maze.levers.set(cellKey(leverSpot.x, leverSpot.y), {
+      pulled: false,
+      wallA: { x: secret.a.x, y: secret.a.y }, wallB: { x: secret.b.x, y: secret.b.y },
+      wallIndex: secret.dir.wall, opposite: secret.dir.opposite
+    });
+    reserved.add(cellKey(leverSpot.x, leverSpot.y));
+  }
+
+  // Wisps hunt by pathfinding; the Keeper guards the final depth the same way, only bigger.
+  const hunterSpots = shuffled(maze.cells.filter((c) => {
+    const far = Math.abs(c.x - maze.start.x) + Math.abs(c.y - maze.start.y) > maze.cols * 0.55;
+    return far && !reserved.has(cellKey(c.x, c.y));
+  }), rng);
+  for (let i = 0; i < (maze.def.wisps || 0) && hunterSpots.length; i++) {
+    const spot = hunterSpots.pop();
+    maze.wispSpawns.push({ x: spot.x, y: spot.y });
+    reserved.add(cellKey(spot.x, spot.y));
+  }
+  if (maze.def.keeper && hunterSpots.length) {
+    const spot = hunterSpots.pop();
+    maze.keeperSpawn = { x: spot.x, y: spot.y };
     reserved.add(cellKey(spot.x, spot.y));
   }
 

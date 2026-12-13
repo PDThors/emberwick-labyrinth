@@ -49,6 +49,16 @@ function drawFloor(ctx, run, geo, time) {
     ctx.fillStyle = (cell.x + cell.y) % 2 === 0 ? theme.floorA : theme.floorB;
     ctx.globalAlpha = seen ? 1 : 0.42;
     ctx.fillRect(x, y, geo.cell + 0.5, geo.cell + 0.5);
+    if (seen && (cell.x * 7 + cell.y * 13) % 7 === 0) {
+      // Deterministic garden dressing: flower dots, pebbles and rune flecks.
+      const seed = (cell.x * 31 + cell.y * 17) % 5;
+      ctx.fillStyle = ["rgba(255,157,226,.5)", "rgba(255,209,102,.5)", "rgba(155,231,255,.45)",
+        "rgba(255,255,255,.35)", "rgba(128,237,153,.45)"][seed];
+      ctx.beginPath();
+      ctx.arc(x + geo.cell * (0.22 + seed * 0.13), y + geo.cell * (0.72 - seed * 0.09),
+        Math.max(1.5, geo.cell * 0.05), 0, Math.PI * 2);
+      ctx.fill();
+    }
     if (seen && (cell.x * 7 + cell.y * 13) % 11 === 0) {
       ctx.fillStyle = "rgba(255,255,255,.10)";
       ctx.beginPath();
@@ -214,6 +224,83 @@ function drawFeatures(ctx, run, geo, time) {
     ctx.restore();
   }
 
+  // Moon relics: crescent shards worth 400, hidden in far dead ends.
+  for (const key of maze.relics || []) {
+    const [x, y] = key.split(",").map(Number);
+    const [cx, cy] = centre(x, y);
+    const bob = Math.sin(time * 2.8 + x * 1.3) * geo.cell * 0.06;
+    ctx.save();
+    ctx.shadowColor = "#c77dff"; ctx.shadowBlur = 18;
+    ctx.fillStyle = "#e0aaff";
+    ctx.beginPath(); ctx.arc(cx, cy + bob, geo.cell * 0.26, Math.PI * 0.35, Math.PI * 1.65); ctx.fill();
+    ctx.shadowBlur = 0; ctx.fillStyle = maze.def.theme.floorA;
+    ctx.beginPath(); ctx.arc(cx + geo.cell * 0.14, cy + bob - geo.cell * 0.05, geo.cell * 0.21, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = "#fff3b0";
+    drawStar(ctx, cx + geo.cell * 0.2, cy + bob - geo.cell * 0.22, geo.cell * 0.11, time * 1.4);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Moonwells: a glowing pool that heals one heart.
+  for (const key of maze.wells || []) {
+    const [x, y] = key.split(",").map(Number);
+    const [cx, cy] = centre(x, y);
+    ctx.save();
+    ctx.shadowColor = "#4cc9f0"; ctx.shadowBlur = 16;
+    ctx.fillStyle = "rgba(76,201,240,.75)";
+    ctx.beginPath(); ctx.ellipse(cx, cy, geo.cell * 0.36, geo.cell * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#caf0f8"; ctx.lineWidth = Math.max(2, geo.cell * 0.06);
+    ctx.beginPath(); ctx.ellipse(cx, cy, geo.cell * (0.24 + Math.sin(time * 3) * 0.03),
+      geo.cell * 0.16, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `800 ${Math.max(10, geo.cell * 0.34)}px system-ui, sans-serif`;
+    ctx.textAlign = "center"; ctx.fillText("✚", cx, cy + geo.cell * 0.12);
+    ctx.restore();
+  }
+
+  // Lantern-oil flares: pick one up to refill the Space/F flare that stuns hunters.
+  for (const key of maze.flares || []) {
+    const [x, y] = key.split(",").map(Number);
+    const [cx, cy] = centre(x, y);
+    const bob = Math.sin(time * 3.4 + y) * geo.cell * 0.05;
+    ctx.save();
+    ctx.shadowColor = "#ff9f1c"; ctx.shadowBlur = 16;
+    ctx.fillStyle = "#ff9f1c";
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - geo.cell * 0.34 + bob);
+    ctx.quadraticCurveTo(cx + geo.cell * 0.24, cy - geo.cell * 0.02 + bob, cx + geo.cell * 0.15, cy + geo.cell * 0.24 + bob);
+    ctx.quadraticCurveTo(cx, cy + geo.cell * 0.36 + bob, cx - geo.cell * 0.15, cy + geo.cell * 0.24 + bob);
+    ctx.quadraticCurveTo(cx - geo.cell * 0.24, cy - geo.cell * 0.02 + bob, cx, cy - geo.cell * 0.34 + bob);
+    ctx.fill();
+    ctx.fillStyle = "#ffe66d";
+    ctx.beginPath(); ctx.arc(cx, cy + geo.cell * 0.1 + bob, geo.cell * 0.1, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // Rune levers open a secret hedge shortcut somewhere in the garden.
+  for (const [key, lever] of maze.levers || []) {
+    const [x, y] = key.split(",").map(Number);
+    const [cx, cy] = centre(x, y);
+    ctx.save();
+    ctx.globalAlpha = lever.pulled ? 0.45 : 1;
+    ctx.shadowColor = lever.pulled ? "transparent" : "#80ed99"; ctx.shadowBlur = 14;
+    ctx.fillStyle = "#3a2e1a";
+    roundedRect(ctx, cx - geo.cell * 0.26, cy + geo.cell * 0.12, geo.cell * 0.52, geo.cell * 0.2, 4);
+    ctx.fill();
+    ctx.strokeStyle = "#80ed99"; ctx.lineWidth = Math.max(3, geo.cell * 0.1); ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + geo.cell * 0.16);
+    ctx.lineTo(cx + geo.cell * (lever.pulled ? 0.26 : -0.26), cy - geo.cell * 0.3);
+    ctx.stroke();
+    ctx.fillStyle = "#80ed99";
+    ctx.beginPath();
+    ctx.arc(cx + geo.cell * (lever.pulled ? 0.26 : -0.26), cy - geo.cell * 0.32, geo.cell * 0.13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   // The exit: a golden beacon arch you can spot from anywhere in the garden.
   const [ex, ey] = centre(maze.exit.x, maze.exit.y);
   const pulse = 1 + Math.sin(time * 3.2) * 0.08;
@@ -267,6 +354,53 @@ function drawSentinel(ctx, sentinel, geo, time) {
   ctx.arc(cx - geo.cell * 0.11, cy - geo.cell * 0.1, geo.cell * 0.055, 0, Math.PI * 2);
   ctx.arc(cx + geo.cell * 0.11, cy - geo.cell * 0.1, geo.cell * 0.055, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
+}
+
+function drawHunter(ctx, hunter, geo, time) {
+  if (!hunter || hunter.banished) return;
+  const keeper = hunter.kind === "keeper";
+  const cx = geo.originX + (hunter.px + 0.5) * geo.cell;
+  const cy = geo.originY + (hunter.py + 0.5) * geo.cell + Math.sin(time * 5 + hunter.px) * 2.5;
+  const r = geo.cell * (keeper ? 0.46 : 0.3);
+  ctx.save();
+  if (hunter.stunnedFor > 0) ctx.globalAlpha = 0.55;
+  ctx.shadowColor = keeper ? "#ffd166" : "#4cc9f0"; ctx.shadowBlur = keeper ? 26 : 18;
+  const body = ctx.createRadialGradient(cx, cy - r * 0.3, 2, cx, cy, r * 1.25);
+  body.addColorStop(0, keeper ? "#5a4a8a" : "#9be7ff");
+  body.addColorStop(1, keeper ? "#17102e" : "rgba(76,201,240,.15)");
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.arc(cx, cy - r * 0.15, r, Math.PI, 0);
+  ctx.lineTo(cx + r, cy + r * 0.9);
+  for (let i = 0; i < 5; i++) {
+    ctx.lineTo(cx + r * (1 - (i + 0.5) * 0.4), cy + r * 0.55 + Math.sin(time * 7 + i) * 2);
+    ctx.lineTo(cx + r * (1 - (i + 1) * 0.4), cy + r * 0.9);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.shadowBlur = 0;
+  if (keeper) {
+    // The Keeper wears the crown of the ninth depth.
+    ctx.fillStyle = "#ffd166";
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.7, cy - r * 1.05);
+    ctx.lineTo(cx - r * 0.45, cy - r * 1.5); ctx.lineTo(cx - r * 0.12, cy - r * 1.12);
+    ctx.lineTo(cx + r * 0.12, cy - r * 1.58); ctx.lineTo(cx + r * 0.45, cy - r * 1.12);
+    ctx.lineTo(cx + r * 0.7, cy - r * 1.45); ctx.lineTo(cx + r * 0.7, cy - r * 0.95);
+    ctx.lineTo(cx - r * 0.7, cy - r * 0.95);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = hunter.stunnedFor > 0 ? "#ffe66d" : (keeper ? "#ff5d8f" : "#123a5c");
+  ctx.beginPath();
+  ctx.arc(cx - r * 0.34, cy - r * 0.25, r * 0.13, 0, Math.PI * 2);
+  ctx.arc(cx + r * 0.34, cy - r * 0.25, r * 0.13, 0, Math.PI * 2);
+  ctx.fill();
+  if (hunter.stunnedFor > 0) {
+    ctx.fillStyle = "#ffe66d";
+    ctx.font = `800 ${Math.max(11, geo.cell * 0.4)}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.fillText("✦ ✦", cx, cy - r * 1.35);
+  }
   ctx.restore();
 }
 
@@ -331,7 +465,41 @@ export function drawGame(ctx, run, time) {
   drawFeatures(ctx, run, geo, time);
   drawWalls(ctx, run, geo);
   for (const sentinel of run.sentinels) drawSentinel(ctx, sentinel, geo, time);
+  for (const wisp of run.wisps || []) drawHunter(ctx, wisp, geo, time);
+  drawHunter(ctx, run.keeper, geo, time);
   drawPlayer(ctx, run, geo, time);
+
+  // Lantern fog: the garden darkens beyond your light (tighter on Gloom).
+  const pcx = geo.originX + (run.player.px + 0.5) * geo.cell;
+  const pcy = geo.originY + (run.player.py + 0.5) * geo.cell;
+  const lanternR = geo.cell * (run.difficulty?.lantern || 3.4) * (run.flareFlash > 0 ? 2.1 : 1);
+  const fog = ctx.createRadialGradient(pcx, pcy, lanternR * 0.45, pcx, pcy, lanternR * 1.9);
+  fog.addColorStop(0, "rgba(2,4,10,0)");
+  fog.addColorStop(1, "rgba(2,4,10,.34)");
+  ctx.fillStyle = fog;
+  ctx.fillRect(geo.originX - 12, geo.originY - 12, geo.width + 24, geo.height + 24);
+  if (run.flareFlash > 0) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(0.5, run.flareFlash);
+    ctx.fillStyle = "#fff3b0";
+    ctx.beginPath(); ctx.arc(pcx, pcy, lanternR * 1.35, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // Objective compass arrow hugging the lantern light.
+  if (run.objective && run.status === "playing") {
+    const angle = Math.atan2(run.objective.y - run.player.py, run.objective.x - run.player.px);
+    const ax = pcx + Math.cos(angle) * geo.cell * 1.15;
+    const ay = pcy + Math.sin(angle) * geo.cell * 1.15;
+    ctx.save();
+    ctx.translate(ax, ay); ctx.rotate(angle);
+    ctx.shadowColor = "#ffe66d"; ctx.shadowBlur = 10;
+    ctx.fillStyle = "rgba(255,230,109,.92)";
+    ctx.beginPath();
+    ctx.moveTo(geo.cell * 0.24, 0); ctx.lineTo(-geo.cell * 0.14, -geo.cell * 0.15);
+    ctx.lineTo(-geo.cell * 0.05, 0); ctx.lineTo(-geo.cell * 0.14, geo.cell * 0.15);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
 
   for (const particle of run.particles) {
     ctx.globalAlpha = Math.max(0, 1 - particle.age / particle.life);
@@ -353,6 +521,21 @@ export function drawGame(ctx, run, time) {
     ctx.strokeText(floater.text, fx, fy);
     ctx.fillText(floater.text, fx, fy);
   }
+  // Achievement toasts slide in at the top of the garden.
+  (run.toasts || []).forEach((toast, i) => {
+    const alpha = Math.max(0, Math.min(1, (3.2 - toast.age) / 0.6));
+    ctx.globalAlpha = alpha;
+    ctx.font = "800 16px system-ui, sans-serif";
+    const w = ctx.measureText(toast.text).width + 30;
+    const x = (ctx.canvas.width - w) / 2;
+    const y = 14 + i * 42;
+    ctx.fillStyle = "rgba(20,16,6,.88)";
+    roundedRect(ctx, x, y, w, 34, 17); ctx.fill();
+    ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#ffe9a8"; ctx.textAlign = "center";
+    ctx.fillText(toast.text, ctx.canvas.width / 2, y + 22);
+  });
+  ctx.globalAlpha = 1;
   ctx.restore();
   return geo;
 }

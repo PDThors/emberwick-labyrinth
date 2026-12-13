@@ -50,18 +50,18 @@ body {
   box-shadow: 0 18px 44px rgba(0,0,0,.45);
 }
 #sidePanel h2 { margin: 0 0 9px; font-size: 22px; color: #fff8dc; }
-.statGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.statGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .stat {
   background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.09);
-  border-radius: 12px; padding: 9px 11px;
+  border-radius: 12px; padding: 6px 10px;
 }
 .stat span { display: block; color: var(--muted); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
-.stat strong { display: block; font-size: 21px; line-height: 1.15; color: #ffffff; }
+.stat strong { display: block; font-size: 18px; line-height: 1.15; color: #ffffff; }
 .stat small { color: var(--muted); font-size: 12px; }
 #heartsValue { color: #ff8fab; letter-spacing: 2px; }
 #mapHeader { display: flex; justify-content: space-between; margin: 11px 0 6px; font-weight: 800; }
 #mapHeader strong { color: var(--accent); }
-#minimapCanvas { display: block; width: 100%; height: 178px; border-radius: 12px; background: rgba(0,0,0,.38); }
+#minimapCanvas { display: block; width: 100%; height: 132px; border-radius: 12px; background: rgba(0,0,0,.38); }
 #dashRow { display: flex; align-items: center; gap: 10px; margin: 13px 0 4px; font-weight: 700; font-size: 14px; }
 #dashBar { flex: 1; height: 11px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
 #dashFill { height: 100%; width: 100%; background: linear-gradient(90deg, #4cc9f0, var(--accent)); border-radius: 999px; transition: width .15s; }
@@ -96,3 +96,22 @@ button:disabled { opacity: .38; cursor: not-allowed; }
   #app { flex-direction: column; }
   #sidePanel { flex-basis: auto; width: 100%; }
 }
+.titleTag { font-size: 17px; color: var(--accent); white-space: nowrap; }
+#featureChips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+#featureChips span {
+  font-size: 12px; font-weight: 800; color: #ffe9a8;
+  background: rgba(255,209,102,.13); border: 1px solid rgba(255,209,102,.4);
+  border-radius: 999px; padding: 3px 9px;
+}
+#objectiveText { margin: 12px 2px 0; font-size: 16px; font-weight: 800; color: var(--accent); }
+#messageText { margin-top: 3px; }
+#modeRow, #difficultyRow { display: flex; gap: 7px; margin-bottom: 8px; }
+#modeRow button, #difficultyRow button { flex: 1; padding: 7px 4px; font-size: 13px; }
+.mode-button.active, .difficulty-button.active { background: var(--accent); color: #241a05; border-color: var(--accent); }
+#keeperRow { display: flex; align-items: center; gap: 10px; margin-top: 11px; font-weight: 800; color: #ff8fab; }
+#keeperRow.hidden { display: none; }
+#keeperBar { flex: 1; height: 12px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+#keeperFill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff5d8f, #ffd166); transition: width .25s; }
+#touchPad { display: none; text-align: center; margin-top: 12px; }
+#touchPad button { min-width: 58px; min-height: 48px; margin: 3px; font-size: 18px; }
+@media (pointer: coarse) { #touchPad { display: block; } }

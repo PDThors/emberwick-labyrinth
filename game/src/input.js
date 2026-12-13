@@ -17,7 +17,9 @@ export function attachInput(handlers) {
       return;
     }
     if (event.code === "ShiftLeft" || event.code === "ShiftRight") handlers.onDash(true);
-    if (event.code === "Space") { event.preventDefault(); handlers.onAction(); }
+    if (event.code === "Space" || event.code === "KeyF") { event.preventDefault(); handlers.onAction(); }
+    if (event.code === "KeyZ") handlers.onMapZoom?.();
+    if (event.code === "KeyH") handlers.onHint?.();
     if (event.code === "KeyR") handlers.onRestart();
     if (event.code === "KeyP" || event.code === "Escape") handlers.onPause();
     if (event.code === "KeyM") handlers.onMute();
@@ -44,4 +46,24 @@ export function canvasCellFromClick(canvas, geo, maze, event) {
   const y = Math.floor((py - geo.originY) / geo.cell);
   if (x < 0 || y < 0 || x >= maze.cols || y >= maze.rows) return null;
   return { x, y };
+}
+
+// Touch swipe on the canvas walks in that direction; a tap still pathfinds via click.
+export function attachSwipe(element, handlers) {
+  let startX = 0, startY = 0, tracking = false;
+  element.addEventListener("touchstart", (event) => {
+    const touch = event.changedTouches[0];
+    startX = touch.clientX; startY = touch.clientY; tracking = true;
+  }, { passive: true });
+  element.addEventListener("touchend", (event) => {
+    if (!tracking) return;
+    tracking = false;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - startX;
+    const dy = touch.clientY - startY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    const direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "east" : "west") : (dy > 0 ? "south" : "north");
+    handlers.onDirection(direction, true);
+    setTimeout(() => handlers.onDirection(null, false), 260);
+  }, { passive: true });
 }

@@ -46,6 +46,13 @@ export class SoundEngine {
   portal() { this.tone(420, 0.42, "sine", 0.14, 1240); }
   hurt() { this.tone(320, 0.28, "sawtooth", 0.13, 110); }
   dash() { this.tone(520, 0.16, "triangle", 0.08, 920); }
+  flare() { [1046, 1568, 2093].forEach((f, i) => this.tone(f, 0.32, "sine", 0.13, f * 1.4, i * 0.05)); }
+  relic() { [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, 0.3, "triangle", 0.13, null, i * 0.08)); }
+  heal() { [523, 659, 784].forEach((f, i) => this.tone(f, 0.34, "sine", 0.11, null, i * 0.1)); }
+  lever() { this.tone(180, 0.24, "square", 0.08, 90); this.tone(392, 0.3, "triangle", 0.12, null, 0.16); }
+  banish() { this.tone(1244, 0.4, "sawtooth", 0.07, 220); this.tone(1865, 0.3, "sine", 0.1, 466, 0.06); }
+  achievement() { [880, 1109, 1319].forEach((f, i) => this.tone(f, 0.24, "triangle", 0.1, null, i * 0.07)); }
+  keeperHit() { this.tone(98, 0.42, "sawtooth", 0.14, 55); this.tone(740, 0.26, "sine", 0.1, 370, 0.05); }
   checkpoint() { this.tone(587, 0.2, "sine", 0.11); this.tone(880, 0.28, "sine", 0.1, null, 0.09); }
   winLevel() { [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.42, "triangle", 0.14, null, i * 0.11)); }
   loseRun() { [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.4, "triangle", 0.12, null, i * 0.14)); }
