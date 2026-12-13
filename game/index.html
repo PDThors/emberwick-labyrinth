@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberwick Labyrinth — a lantern maze</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<main id="app">
+  <section id="stagePanel">
+    <header id="titleBar">
+      <div>
+        <h1>🏮 Emberwick Labyrinth</h1>
+        <p>Carry the lantern through five guarded hedge gardens. Find the key, open the gate, reach the golden exit.</p>
+      </div>
+      <div id="levelBadge">Garden 1 / 5</div>
+    </header>
+    <div id="canvasWrap">
+      <canvas id="gameCanvas" width="920" height="620"></canvas>
+      <div id="overlay" class="hidden">
+        <div id="overlayCard">
+          <h2 id="overlayTitle">Cleared!</h2>
+          <p id="overlayText"></p>
+          <button id="overlayButton" type="button">Next garden</button>
+        </div>
+      </div>
+    </div>
+    <p id="messageText">Find the gate key, then reach the glowing exit.</p>
+  </section>
+
+  <aside id="sidePanel">
+    <h2 id="levelName">Emberwick Gate</h2>
+    <div class="statGrid">
+      <div class="stat"><span>⏱ Time</span><strong id="timerValue">0:00</strong><small id="parValue">par 1:15</small></div>
+      <div class="stat"><span>👣 Steps</span><strong id="stepsValue">0</strong><small>counted run</small></div>
+      <div class="stat"><span>⭐ Stars</span><strong id="starsValue">0 / 3</strong><small>+250 each</small></div>
+      <div class="stat"><span>♥ Hearts</span><strong id="heartsValue">♥♥♥</strong><small>traps cost 1</small></div>
+      <div class="stat"><span>🏆 Score</span><strong id="scoreValue">0</strong><small>live estimate</small></div>
+      <div class="stat"><span>🗝 Key</span><strong id="keyValue">—</strong><small>opens its gate</small></div>
+    </div>
+
+    <div id="mapHeader"><span>🗺 Map fills as you go</span><strong id="mapValue">0%</strong></div>
+    <canvas id="minimapCanvas" width="300" height="220"></canvas>
+
+    <div id="dashRow"><span>💨 Dash (Shift)</span><div id="dashBar"><div id="dashFill"></div></div></div>
+
+    <nav id="levelNav" aria-label="Gardens">
+      <button class="level-button" type="button">1 Gate</button>
+      <button class="level-button" type="button">2 Hollow</button>
+      <button class="level-button" type="button">3 Bell Court</button>
+      <button class="level-button" type="button">4 Rosarium</button>
+      <button class="level-button" type="button">5 Heart</button>
+    </nav>
+    <div id="buttonRow">
+      <button id="restartButton" type="button">↻ Restart (R)</button>
+      <button id="muteButton" type="button">🔊 Sound on</button>
+    </div>
+
+    <div id="legend">
+      <p><b>Move</b> WASD / arrows, or click a cell to pathfind. <b>Shift</b> dash · <b>P</b> pause · <b>M</b> mute.</p>
+      <p>🗝 key opens its coloured gate · 🌀 portals fold the garden · 🔺 gloom thorns and 👁 sentinels cost a heart and +5s. Wrong turns burn time — dead ends hide stars.</p>
+    </div>
+  </aside>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
