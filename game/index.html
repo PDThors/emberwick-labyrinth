@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Emberwick Labyrinth — a lantern maze</title>
+<title>Emberwick Labyrinth II — Nine Depths, Keeper Boss, Wisps &amp; Relics</title>
+<meta name="description" content="A lantern maze across nine depths: keys and gates, moon portals, hunting wisps, flare stuns, moon relics, secret levers, a Keeper boss, daily seeds and endless mode.">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
@@ -11,10 +12,15 @@
   <section id="stagePanel">
     <header id="titleBar">
       <div>
-        <h1>🏮 Emberwick Labyrinth</h1>
-        <p>Carry the lantern through five guarded hedge gardens. Find the key, open the gate, reach the golden exit.</p>
+        <h1>🏮 Emberwick Labyrinth <span class="titleTag">II · Nine Depths</span></h1>
+        <p>Nine guarded gardens, hunting wisps and the Keeper of the Crown. Find the key, flare the dark, reach the golden exit.</p>
+        <div id="featureChips">
+          <span>👑 Keeper boss</span><span>👻 Wisp hunters</span><span>🔥 Flare stun</span>
+          <span>🌙 Moon relics</span><span>⛲ Moonwells</span><span>🕹 Secret levers</span>
+          <span>📅 Daily seed</span><span>♾ Endless</span><span>🏅 S–C grades</span>
+        </div>
       </div>
-      <div id="levelBadge">Garden 1 / 5</div>
+      <div id="levelBadge">Garden 1 / 9</div>
     </header>
     <div id="canvasWrap">
       <canvas id="gameCanvas" width="920" height="620"></canvas>
@@ -26,40 +32,60 @@
         </div>
       </div>
     </div>
+    <p id="objectiveText">🧭 Objective: find the gate key</p>
     <p id="messageText">Find the gate key, then reach the glowing exit.</p>
+    <div id="touchPad" aria-label="Touch controls">
+      <button type="button" data-dir="north">▲</button>
+      <div>
+        <button type="button" data-dir="west">◀</button>
+        <button type="button" id="touchFlare">🔥 Flare</button>
+        <button type="button" data-dir="east">▶</button>
+      </div>
+      <button type="button" data-dir="south">▼</button>
+    </div>
   </section>
 
   <aside id="sidePanel">
     <h2 id="levelName">Emberwick Gate</h2>
+    <div id="modeRow" role="group" aria-label="Mode">
+      <button type="button" class="mode-button active" data-mode="campaign">🏰 Campaign</button>
+      <button type="button" class="mode-button" data-mode="daily">📅 Daily</button>
+      <button type="button" class="mode-button" data-mode="endless">♾ Endless</button>
+    </div>
+    <div id="difficultyRow" role="group" aria-label="Difficulty">
+      <button type="button" class="difficulty-button" data-difficulty="story">Story ×0.8</button>
+      <button type="button" class="difficulty-button active" data-difficulty="classic">Classic ×1</button>
+      <button type="button" class="difficulty-button" data-difficulty="gloom">Gloom ×1.6</button>
+    </div>
     <div class="statGrid">
       <div class="stat"><span>⏱ Time</span><strong id="timerValue">0:00</strong><small id="parValue">par 1:15</small></div>
       <div class="stat"><span>👣 Steps</span><strong id="stepsValue">0</strong><small>counted run</small></div>
       <div class="stat"><span>⭐ Stars</span><strong id="starsValue">0 / 3</strong><small>+250 each</small></div>
-      <div class="stat"><span>♥ Hearts</span><strong id="heartsValue">♥♥♥</strong><small>traps cost 1</small></div>
-      <div class="stat"><span>🏆 Score</span><strong id="scoreValue">0</strong><small>live estimate</small></div>
+      <div class="stat"><span>🌙 Relics</span><strong id="relicsValue">0 / 1</strong><small>+400 each</small></div>
+      <div class="stat"><span>♥ Hearts</span><strong id="heartsValue">♥♥♥</strong><small>moonwells heal</small></div>
+      <div class="stat"><span>🔥 Flares</span><strong id="flaresValue">2</strong><small>Space / F stuns</small></div>
+      <div class="stat"><span>🏆 Score</span><strong id="scoreValue">0</strong><small id="bestValue">best —</small></div>
       <div class="stat"><span>🗝 Key</span><strong id="keyValue">—</strong><small>opens its gate</small></div>
+      <div class="stat"><span>🔗 Combo</span><strong id="comboValue">×0</strong><small>chain pickups fast</small></div>
+      <div class="stat"><span>🎓 Grade</span><strong id="gradeValue">—</strong><small>live S–C estimate</small></div>
     </div>
+    <div id="keeperRow" class="hidden"><span>👑 Keeper</span><div id="keeperBar"><div id="keeperFill"></div></div><strong id="keeperHp">3 flares</strong></div>
 
     <div id="mapHeader"><span>🗺 Map fills as you go</span><strong id="mapValue">0%</strong></div>
     <canvas id="minimapCanvas" width="300" height="220"></canvas>
 
     <div id="dashRow"><span>💨 Dash (Shift)</span><div id="dashBar"><div id="dashFill"></div></div></div>
 
-    <nav id="levelNav" aria-label="Gardens">
-      <button class="level-button" type="button">1 Gate</button>
-      <button class="level-button" type="button">2 Hollow</button>
-      <button class="level-button" type="button">3 Bell Court</button>
-      <button class="level-button" type="button">4 Rosarium</button>
-      <button class="level-button" type="button">5 Heart</button>
-    </nav>
+    <nav id="levelNav" aria-label="Gardens"></nav>
     <div id="buttonRow">
       <button id="restartButton" type="button">↻ Restart (R)</button>
+      <button id="mapZoomButton" type="button">🔍 Map (Z)</button>
       <button id="muteButton" type="button">🔊 Sound on</button>
     </div>
 
     <div id="legend">
-      <p><b>Move</b> WASD / arrows, or click a cell to pathfind. <b>Shift</b> dash · <b>P</b> pause · <b>M</b> mute.</p>
-      <p>🗝 key opens its coloured gate · 🌀 portals fold the garden · 🔺 gloom thorns and 👁 sentinels cost a heart and +5s. Wrong turns burn time — dead ends hide stars.</p>
+      <p><b>Move</b> WASD / arrows, click a cell to pathfind, or swipe. <b>Shift</b> dash · <b>Space/F</b> flare · <b>Z</b> map zoom · <b>H</b> hint · <b>P</b> pause · <b>M</b> mute.</p>
+      <p>🗝 key opens its gate · 🌀 portals fold the garden · 🌙 relics +400 · ⛲ moonwells heal · 🕹 levers open secret shortcuts · 🔥 flares stun sentinels, banish wisps and wound the Keeper (3 hits) · 🔺 thorns, 👁 sentinels and 👻 wisps cost a heart. Chain pickups for combo, chase the S grade, beat your saved best.</p>
     </div>
   </aside>
 </main>
